@@ -1,0 +1,18 @@
+---
+import { domains, path, stacks, tr } from '../data';
+import type { Locale, projects } from '../data';
+interface Props { project: typeof projects[number]; locale: Locale }
+const { project, locale } = Astro.props;
+const tags = [
+  ...project.domains.map(id => ({ id, label: tr(domains[id], locale), parameter: 'domain' })),
+  ...project.stacks.map(id => ({ id, label: tr(stacks[id], locale), parameter: 'stack' })),
+];
+---
+<article class="card project-card" data-project-card data-domain={project.domains.join(' ')} data-stack={project.stacks.join(' ')}>
+  <p class="eyebrow">{project.domains.map(id => tr(domains[id], locale)).join(' · ')}</p>
+  <h3><a data-case-link href={path(locale, 'projects/' + project.id)}>{tr(project.title, locale)}</a></h3>
+  <p>{tr(project.summary, locale)}</p>
+  <p class="muted">{tr(project.scope, locale)}</p>
+  <div class="chips">{tags.map(({ id, label, parameter }) => <a class="chip" data-facet={parameter} data-value={id} href={path(locale, 'projects') + '?' + parameter + '=' + id}>{label}</a>)}</div>
+  <p class="tools">{project.tools.join(' · ')}</p>
+</article>

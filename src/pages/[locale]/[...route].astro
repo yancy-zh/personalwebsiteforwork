@@ -1,0 +1,141 @@
+---
+import { facets, locales, path, profile, projects, routes, tr } from '../../data';
+import type { Locale } from '../../data';
+import { assetPath } from '../../media';
+import ProjectCard from '../../components/ProjectCard.astro';
+import Showcase from '../../components/Showcase.astro';
+import '../../styles.css';
+
+export function getStaticPaths() {
+  return locales.flatMap(locale => routes.map(route => ({ params: { locale, route: route || undefined } })));
+}
+
+const locale = Astro.params.locale as Locale;
+const route = Astro.params.route || '';
+const [page, id] = route.split('/');
+const t = (zh: string, en: string, de: string) => tr([zh, en, de], locale);
+const project = page === 'projects' && id ? projects.find(project => project.id === id) : undefined;
+const facet = facets.find(group => group.route === page);
+const item = facet && id ? (facet.values as Record<string, readonly [string, string, string]>)[id] : undefined;
+const nav = [
+  ['projects', t('项目', 'Projects', 'Projekte')],
+  ['domains', t('业务领域', 'Domains', 'Branchen')],
+  ['stacks', t('技术栈', 'Technology', 'Technologien')],
+  ['about', t('关于', 'About', 'Über mich')],
+  ['contact', t('联系', 'Contact', 'Kontakt')],
+];
+const header = route ? project ? tr(project.title, locale) : item ? tr(item, locale) : nav.find(([key]) => key === page)?.[1] : profile.name;
+const description = project ? tr(project.summary, locale) : t(
+  'Yao Zhang 的企业软件工程作品集，覆盖 AI、Java 微服务、计算机视觉与工业物联网。',
+  'Yao Zhang’s enterprise software portfolio across AI, Java microservices, computer vision and industrial IoT.',
+  'Yao Zhangs Portfolio für Unternehmenssoftware mit KI, Java-Microservices, Computer Vision und industriellem IoT.',
+);
+const site = Astro.site;
+const matching = facet && id ? projects.filter(project => (facet.route === 'domains' ? project.domains : project.stacks).some(value => value === id)) : projects;
+---
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width" />
+    <title>{route ? header + ' | ' + profile.name : profile.name + ' | ' + t('软件工程作品集', 'Software engineering portfolio', 'Portfolio für Softwareentwicklung')}</title>
+    <meta name="description" content={description} />
+    <meta property="og:title" content={header} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    {site && <link rel="canonical" href={new URL(path(locale, route), site)} />}
+    {site && locales.map(lang => <link rel="alternate" hreflang={lang} href={new URL(path(lang, route), site)} />)}
+    {site && <link rel="alternate" hreflang="x-default" href={new URL(path('zh', route), site)} />}
+  </head>
+  <body>
+    <a class="skip" href="#main">{t('跳到正文', 'Skip to content', 'Zum Inhalt')}</a>
+    <header class="site-header">
+      <div class="shell header-inner">
+        <a class="brand" href={path(locale)} aria-label={t(profile.name + '的首页', profile.name + '’s homepage', 'Startseite von ' + profile.name)}>
+          <img class="profile-photo" src={assetPath('profile.webp')} width="44" height="44" alt="" />
+        </a>
+        <nav class="site-nav" aria-label={t('主导航', 'Main navigation', 'Hauptnavigation')}>
+          {nav.map(([key, label]) => <a href={path(locale, key)} aria-current={key === page ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <nav class="language" aria-label={t('语言', 'Language', 'Sprache')}>
+          {locales.map((lang, i) => <a data-language href={path(lang, route)} lang={lang} hreflang={lang} aria-current={lang === locale ? 'page' : undefined}>{['中文','EN','DE'][i]}</a>)}
+        </nav>
+      </div>
+    </header>
+    <main id="main" class="shell">
+      {!route ? <>
+        <section class="hero">
+          <div>
+            <p class="eyebrow">{t('软件工程作品集', 'Software engineering portfolio', 'Portfolio für Softwareentwicklung')}</p>
+            <h1>{t('从企业 AI 到生产级软件', 'From enterprise AI to production software', 'Von Unternehmens-KI bis zur produktiven Software')}</h1>
+            <p class="lede">{t('十余年企业软件工程经验，覆盖 AI 集成、Java 微服务、计算机视觉与工业物联网。', 'Over a decade of enterprise software engineering across AI integration, Java microservices, computer vision and industrial IoT.', 'Über zehn Jahre Erfahrung mit Unternehmenssoftware, von KI-Integration und Java-Microservices bis zu Computer Vision und industriellem IoT.')}</p>
+            <div class="actions"><a class="button primary" href={path(locale, 'projects')}>{t('查看案例', 'Explore projects', 'Projekte ansehen')}</a><a class="button" href={path(locale, 'contact')}>{t('联系', 'Contact', 'Kontakt')}</a></div>
+          </div>
+          <aside class="capability-panel">
+            <p class="eyebrow">{t('工程方向', 'Engineering focus', 'Technische Schwerpunkte')}</p>
+            {projects.slice(0, 4).map(project => <a href={path(locale, 'projects/' + project.id)}><strong>{tr(project.title, locale)}</strong><span>{project.tools.slice(0, 3).join(' · ')}</span></a>)}
+          </aside>
+        </section>
+        <section class="section">
+          <div class="section-heading"><h2>{t('代表案例', 'Selected work', 'Ausgewählte Projekte')}</h2><a href={path(locale, 'projects')}>{t('全部案例', 'All projects', 'Alle Projekte')}</a></div>
+          <div class="grid">{projects.slice(0, 3).map(project => <ProjectCard {project} {locale} />)}</div>
+        </section>
+        <section class="section browse">
+          {facets.map(({ route: group, values }) => <div>
+            <h2>{group === 'domains' ? t('按业务领域浏览', 'Browse by domain', 'Nach Branche suchen') : t('按技术类型浏览', 'Browse by technology', 'Nach Technologie suchen')}</h2>
+            <div class="chips">{Object.entries(values).map(([key, label]) => <a class="chip" href={path(locale, group + '/' + key)}>{tr(label, locale)}</a>)}</div>
+          </div>)}
+        </section>
+      </> : project ? <Showcase {project} {locale} /> : <>
+        <section class="page-intro">
+          <h1>{header}</h1>
+          {page === 'projects' && <p class="lede">{t('按业务领域、技术类型或关键词查找案例。', 'Find case studies by business domain, technology or keyword.', 'Fallstudien nach Branche, Technologie oder Stichwort finden.')}</p>}
+        </section>
+        {page === 'projects' && <>
+          <div class="index-layout" data-project-index>
+            <details class="filters" data-filter-panel hidden open>
+              <summary>{t('搜索与筛选', 'Search and filters', 'Suche und Filter')}</summary>
+              <form data-filter-form>
+                <label class="search">{t('搜索项目', 'Search projects', 'Projekte suchen')} <input name="q" type="search" maxlength="100" /></label>
+                {facets.map(({ route: group, parameter, values }) => <fieldset>
+                  <legend>{group === 'domains' ? t('业务领域', 'Business domains', 'Branchen') : t('技术类型', 'Technology', 'Technologien')}</legend>
+                  {Object.entries(values).map(([key, label]) => <label><input type="checkbox" name={parameter} value={key} /> <span>{tr(label, locale)}</span> <span class="facet-count" data-facet-count aria-hidden="true"></span></label>)}
+                </fieldset>)}
+                <button type="reset" class="button">{t('清除筛选', 'Clear filters', 'Filter löschen')}</button>
+              </form>
+            </details>
+            <section aria-labelledby="results">
+              <h2 id="results" tabindex="-1">{t('项目结果', 'Project results', 'Suchergebnisse')}</h2>
+              <p data-count aria-live="polite" hidden>{t('匹配项目', 'Matching projects', 'Passende Projekte')} <strong>{projects.length}</strong></p>
+              <p data-empty hidden>{t('没有匹配的项目。可减少筛选条件或清除搜索词。', 'No matching projects. Remove a filter or clear the search term.', 'Keine passenden Projekte. Einen Filter entfernen oder den Suchbegriff löschen.')}</p>
+              <div class="grid result-grid">{projects.map(project => <ProjectCard {project} {locale} />)}</div>
+            </section>
+          </div>
+        </>}
+        {facet && !item && <div class="grid">{Object.entries(facet.values).map(([key, value]) => <article class="card"><h2><a href={path(locale, page + '/' + key)}>{tr(value, locale)}</a></h2></article>)}</div>}
+        {facet && item && <section>
+          <a class="button" href={path(locale, 'projects') + '?' + facet.parameter + '=' + id}>{t('进入交叉筛选', 'Open project filters', 'Projektfilter öffnen')}</a>
+          <div class="grid section">{matching.map(project => <ProjectCard {project} {locale} />)}</div>
+        </section>}
+        {page === 'about' && <article class="card prose">
+          <h2>{profile.name}</h2>
+          <p>{description}</p>
+          <h2>{t('学位', 'Education', 'Studium')}</h2>
+          <p>{t('德国康斯坦茨大学 · 信息与计算机科学理学硕士', 'University of Konstanz · Master of Science in Information and Computer Science', 'Universität Konstanz · Master of Science in Informationswissenschaft und Informatik')}</p>
+        </article>}
+        {page === 'contact' && <article class="card prose">
+          <p>{t('欢迎联系，讨论岗位、技术交流或项目合作。', 'Get in touch about roles, technical discussions or project collaborations.', 'Kontakt für Stellenangebote, fachlichen Austausch oder Projektzusammenarbeit.')}</p>
+          <p><a href={'mailto:' + profile.email}>{profile.email}</a></p>
+          <div><button class="button" type="button" data-copy-email value={profile.email} data-success={t('已复制邮箱', 'Email copied', 'E-Mail-Adresse kopiert')} data-failure={t('请手动复制邮箱', 'Please copy the address manually', 'Bitte die Adresse manuell kopieren')} hidden>{t('复制邮箱', 'Copy email', 'E-Mail-Adresse kopieren')}</button></div>
+          <p data-copy-status role="status"></p>
+          <p><a href={profile.linkedin}>LinkedIn</a></p>
+        </article>}
+      </>}
+    </main>
+    <footer class="site-footer"><div class="shell"><strong>{profile.name}</strong><a href={path(locale, 'contact')}>{t('联系', 'Contact', 'Kontakt')}</a></div></footer>
+  </body>
+</html>
+
+<script>
+  import '../../interactions';
+</script>

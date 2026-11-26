@@ -1,0 +1,5 @@
+---
+import { locales, path } from '../data';
+---
+<html lang="en"><head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>404 | Yao Zhang</title></head>
+<body><main><h1>404</h1><nav>{locales.map((locale, i) => <p><a href={path(locale)}>{['返回首页', 'Go to home', 'Zur Startseite'][i]}</a></p>)}</nav></main></body></html>

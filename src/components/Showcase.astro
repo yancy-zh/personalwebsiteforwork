@@ -1,0 +1,93 @@
+---
+import { domains, path, stacks, tr } from '../data';
+import type { Locale, projects } from '../data';
+import { assetPath, caseMedia } from '../media';
+interface Props { project: typeof projects[number]; locale: Locale }
+const { project, locale } = Astro.props;
+const t = (zh: string, en: string, de: string) => tr([zh, en, de], locale);
+const media = caseMedia[project.id]?.[locale];
+const sections = [
+  { id: 'overview', label: t('负责范围', 'Scope of responsibility', 'Verantwortungsbereich'), body: project.scope,
+    slot: 'overview', topic: t('方案总览', 'Solution overview', 'Lösungsübersicht'), size: '1600 × 900', ratio: '16 / 9' },
+  { id: 'architecture', label: t('交付阶段与架构', 'Delivery phases and architecture', 'Umsetzungsphasen und Architektur'), body: project.phases,
+    slot: 'architecture', topic: t('系统架构与数据流', 'System architecture and data flow', 'Systemarchitektur und Datenfluss'), size: '1920 × 1200', ratio: '16 / 10' },
+  { id: 'demo', label: t('演示', 'Demonstration', 'Demonstration'), body: undefined,
+    slot: 'workflow', topic: t('关键操作或流程截图', 'Key workflow screenshot', 'Abbildung des Kernablaufs'), size: '1600 × 900', ratio: '16 / 9' },
+  { id: 'engineering', label: t('技术取舍', 'Technical trade-offs', 'Technische Abwägungen'), body: project.tradeoffs,
+    slot: 'engineering', topic: t('模块协作与技术取舍', 'Module interaction and engineering trade-offs', 'Modulzusammenspiel und technische Abwägungen'), size: '1600 × 1200', ratio: '4 / 3' },
+  { id: 'evidence', label: t('可公开证据', 'Public evidence', 'Öffentlich darstellbare Nachweise'), body: project.evidence,
+    slot: 'evidence', topic: t('验证产物或输出样例', 'Verification artifact or example output', 'Prüfergebnis oder Beispielausgabe'), size: '1600 × 900', ratio: '16 / 9' },
+] as const;
+const video = media?.demo;
+const videoTopic = t('典型流程录屏', 'Walkthrough of a typical workflow', 'Video eines typischen Ablaufs');
+const pending = t('素材待补', 'Asset pending', 'Material folgt');
+const impact = t('定性工程结果', 'Engineering outcome', 'Technisches Ergebnis');
+---
+<section class="page-intro">
+  <a data-return-index href={path(locale, 'projects')}>{t('返回项目索引', 'Back to projects', 'Zur Projektübersicht')}</a>
+  <h1>{tr(project.title, locale)}</h1>
+  <p class="lede">{tr(project.summary, locale)}</p>
+  <div class="chips">
+    {project.domains.map(id => <a class="chip" href={path(locale, 'projects') + '?domain=' + id}>{tr(domains[id], locale)}</a>)}
+    {project.stacks.map(id => <a class="chip" href={path(locale, 'projects') + '?stack=' + id}>{tr(stacks[id], locale)}</a>)}
+  </div>
+  <p class="tools">{project.tools.join(' · ')}</p>
+</section>
+<div class="case-layout">
+  <nav class="chapter-nav" aria-label={t('案例章节', 'Case study sections', 'Abschnitte der Fallstudie')}>
+    {sections.map(section => <a href={'#' + section.id}>{section.label}</a>)}
+    <a href="#impact">{impact}</a>
+  </nav>
+  <div class="case-body">
+    {sections.map(section => {
+      const picture = media?.[section.slot];
+      const architecture = section.slot === 'architecture';
+      return <section id={section.id} class="card case-section">
+        <h2>{section.label}</h2>
+        {section.body && <p>{tr(section.body, locale)}</p>}
+        {section.id === 'engineering' && <details class="technical-details">
+          <summary>{t('查看使用的技术', 'View technologies used', 'Verwendete Technologien anzeigen')}</summary>
+          <ul>{project.tools.map(tool => <li>{tool}</li>)}</ul>
+        </details>}
+        <div class="media-grid">
+          <figure data-media-slot={section.slot}>
+            <div class="media-frame" style={`--ratio: ${section.ratio}`}>
+              {picture ? <img src={assetPath(picture.src)} alt={picture.alt} loading="lazy" decoding="async" /> : <span>{pending}</span>}
+            </div>
+            <figcaption>{section.topic} <span>{section.ratio.replace(' / ', ':')} · {section.size}{architecture ? ' / SVG' : ''}</span></figcaption>
+            {picture && architecture && <div class="actions">
+              <a href={assetPath(picture.original || picture.src)}>{t('打开原图', 'Open original', 'Original öffnen')}</a>
+              <button type="button" class="button" data-open="diagram" hidden>{t('查看大图', 'Inspect diagram', 'Diagramm vergrößern')}</button>
+            </div>}
+          </figure>
+          {section.id === 'demo' && <figure data-media-slot="video">
+            <div class="media-frame" style="--ratio: 16 / 9">
+              {video?.poster && <img src={assetPath(video.poster)} alt="" loading="lazy" />}
+              {video ? <a class="button" data-open="video" href={assetPath(video.src)}>{t('播放演示', 'Play demo', 'Demo abspielen')}</a> : <span>{pending}</span>}
+            </div>
+            <figcaption>{videoTopic} <span>16:9 · 1920 × 1080 · 45–90 s</span></figcaption>
+            {video && <details><summary>{t('文字版流程', 'Transcript', 'Transkript')}</summary><p>{video.transcript}</p></details>}
+          </figure>}
+        </div>
+      </section>;
+    })}
+    <section id="impact" class="card case-section outcome"><h2>{impact}</h2><p>{tr(project.outcome, locale)}</p></section>
+  </div>
+</div>
+{media?.architecture && <dialog data-viewer="diagram" aria-label={t('架构图查看器', 'Architecture diagram viewer', 'Architekturdiagramm')}>
+  <div class="viewer-bar">
+    <button type="button" data-zoom="in" aria-label={t('放大', 'Zoom in', 'Vergrößern')}>+</button>
+    <button type="button" data-zoom="out" aria-label={t('缩小', 'Zoom out', 'Verkleinern')}>−</button>
+    <button type="button" data-zoom="fit">{t('适应窗口', 'Fit', 'Einpassen')}</button>
+    <button type="button" data-close>{t('关闭', 'Close', 'Schließen')}</button>
+  </div>
+  <div class="diagram-scroll" tabindex="0" aria-label={t('可滚动图表', 'Scrollable diagram', 'Scrollbares Diagramm')}>
+    <img data-diagram data-src={assetPath(media.architecture.original || media.architecture.src)} alt={media.architecture.alt} />
+  </div>
+</dialog>}
+{video && <dialog data-viewer="video" aria-label={videoTopic}>
+  <div class="viewer-bar"><button type="button" data-close>{t('关闭', 'Close', 'Schließen')}</button></div>
+  <video controls playsinline preload="none" data-src={assetPath(video.src)}>
+    {video.captions && <track kind="captions" src={assetPath(video.captions)} srclang={locale} default />}
+  </video>
+</dialog>}

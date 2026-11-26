@@ -1,0 +1,18 @@
+{
+  "name": "personalwebsiteforwork",
+  "version": "1.0.0",
+  "description": "",
+  "scripts": {
+    "dev": "node --env-file=.astro.env node_modules/astro/bin/astro.mjs dev",
+    "build": "node --env-file=.astro.env node_modules/astro/bin/astro.mjs build",
+    "preview": "node --env-file=.astro.env node_modules/astro/bin/astro.mjs preview",
+    "verify": "node scripts/verify.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "astro": "^6.4.8"
+  },
+  "type": "module"
+}

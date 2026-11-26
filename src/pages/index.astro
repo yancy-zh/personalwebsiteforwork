@@ -1,0 +1,8 @@
+---
+import { locales, path } from '../data';
+---
+<!doctype html>
+<html lang="zh">
+<head><meta charset="utf-8" /><meta name="viewport" content="width=device-width" /><title>Yao Zhang</title><meta http-equiv="refresh" content={`0;url=${path('zh')}`} /></head>
+<body><main><h1>Yao Zhang</h1><nav>{locales.map((locale, i) => <a href={path(locale)}>{['中文', 'English', 'Deutsch'][i]} </a>)}</nav></main></body>
+</html>
