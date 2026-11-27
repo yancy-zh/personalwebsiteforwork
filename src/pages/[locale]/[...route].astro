@@ -51,8 +51,10 @@ const matching = facet && id ? projects.filter(project => (facet.route === 'doma
     <a class="skip" href="#main">{t('跳到正文', 'Skip to content', 'Zum Inhalt')}</a>
     <header class="site-header">
       <div class="shell header-inner">
-        <a class="brand" href={path(locale)} aria-label={t(profile.name + '的首页', profile.name + '’s homepage', 'Startseite von ' + profile.name)}>
-          <img class="profile-photo" src={assetPath('profile.webp')} width="44" height="44" alt="" />
+        <a class="brand" href={path(locale)} aria-label={t('首页', 'Home', 'Startseite')}>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M3 11.5 12 3l9 8.5h-2.5V21h-5v-6h-3v6h-5v-9.5z" />
+          </svg>
         </a>
         <nav class="site-nav" aria-label={t('主导航', 'Main navigation', 'Hauptnavigation')}>
           {nav.map(([key, label]) => <a href={path(locale, key)} aria-current={key === page ? 'page' : undefined}>{label}</a>)}
@@ -67,15 +69,19 @@ const matching = facet && id ? projects.filter(project => (facet.route === 'doma
         <section class="hero">
           <div>
             <p class="eyebrow">{t('软件工程作品集', 'Software engineering portfolio', 'Portfolio für Softwareentwicklung')}</p>
-            <h1>{t('从企业 AI 到生产级软件', 'From enterprise AI to production software', 'Von Unternehmens-KI bis zur produktiven Software')}</h1>
+            <h1>{profile.name}</h1>
+            <p class="hero-positioning">{t('从企业 AI 到生产级软件', 'From enterprise AI to production software', 'Von Unternehmens-KI bis zur produktiven Software')}</p>
             <p class="lede">{t('十余年企业软件工程经验，覆盖 AI 集成、Java 微服务、计算机视觉与工业物联网。', 'Over a decade of enterprise software engineering across AI integration, Java microservices, computer vision and industrial IoT.', 'Über zehn Jahre Erfahrung mit Unternehmenssoftware, von KI-Integration und Java-Microservices bis zu Computer Vision und industriellem IoT.')}</p>
             <div class="actions"><a class="button primary" href={path(locale, 'projects')}>{t('查看案例', 'Explore projects', 'Projekte ansehen')}</a><a class="button" href={path(locale, 'contact')}>{t('联系', 'Contact', 'Kontakt')}</a></div>
           </div>
-          <aside class="capability-panel">
-            <p class="eyebrow">{t('工程方向', 'Engineering focus', 'Technische Schwerpunkte')}</p>
-            {projects.slice(0, 4).map(project => <a href={path(locale, 'projects/' + project.id)}><strong>{tr(project.title, locale)}</strong><span>{project.tools.slice(0, 3).join(' · ')}</span></a>)}
-          </aside>
+          <img class="profile-portrait" src={assetPath('profile-portrait.webp')} width="672" height="1008" alt={t(profile.name + ' 的肖像', 'Portrait of ' + profile.name, 'Porträt von ' + profile.name)} />
         </section>
+        <aside class="capability-panel">
+          <p class="eyebrow">{t('工程方向', 'Engineering focus', 'Technische Schwerpunkte')}</p>
+          <div class="capability-links">
+            {projects.slice(0, 4).map(project => <a href={path(locale, 'projects/' + project.id)}><strong>{tr(project.title, locale)}</strong><span>{project.tools.slice(0, 3).join(' · ')}</span></a>)}
+          </div>
+        </aside>
         <section class="section">
           <div class="section-heading"><h2>{t('代表案例', 'Selected work', 'Ausgewählte Projekte')}</h2><a href={path(locale, 'projects')}>{t('全部案例', 'All projects', 'Alle Projekte')}</a></div>
           <div class="grid">{projects.slice(0, 3).map(project => <ProjectCard {project} {locale} />)}</div>
@@ -117,11 +123,17 @@ const matching = facet && id ? projects.filter(project => (facet.route === 'doma
           <a class="button" href={path(locale, 'projects') + '?' + facet.parameter + '=' + id}>{t('进入交叉筛选', 'Open project filters', 'Projektfilter öffnen')}</a>
           <div class="grid section">{matching.map(project => <ProjectCard {project} {locale} />)}</div>
         </section>}
-        {page === 'about' && <article class="card prose">
+        {page === 'about' && <article class="card profile-card">
           <h2>{profile.name}</h2>
-          <p>{description}</p>
-          <h2>{t('学位', 'Education', 'Studium')}</h2>
-          <p>{t('德国康斯坦茨大学 · 信息与计算机科学理学硕士', 'University of Konstanz · Master of Science in Information and Computer Science', 'Universität Konstanz · Master of Science in Informationswissenschaft und Informatik')}</p>
+          <img class="profile-portrait" src={assetPath('profile-portrait.webp')} width="672" height="1008" alt={t(profile.name + ' 的肖像', 'Portrait of ' + profile.name, 'Porträt von ' + profile.name)} />
+          <div class="profile-details">
+            <p>{description}</p>
+            <h3>{t('学位', 'Education', 'Studium')}</h3>
+            <p>{t('德国康斯坦茨大学 · 信息与计算机科学理学硕士', 'University of Konstanz · Master of Science in Information and Computer Science', 'Universität Konstanz · Master of Science in Informationswissenschaft und Informatik')}</p>
+            <h3>{t('联系方式', 'Contact', 'Kontakt')}</h3>
+            <p><a href={'mailto:' + profile.email}>{profile.email}</a></p>
+            <p><a href={profile.linkedin}>LinkedIn</a></p>
+          </div>
         </article>}
         {page === 'contact' && <article class="card prose">
           <p>{t('欢迎联系，讨论岗位、技术交流或项目合作。', 'Get in touch about roles, technical discussions or project collaborations.', 'Kontakt für Stellenangebote, fachlichen Austausch oder Projektzusammenarbeit.')}</p>

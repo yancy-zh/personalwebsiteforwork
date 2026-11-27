@@ -40,15 +40,41 @@ for (const [route, html] of routes) {
     const href = attrs.match(/href="([^"]+)"/)?.[1];
     if (!href || !href.startsWith(base + '/')) continue;
     const destination = new URL(href.replaceAll('&amp;', '&'), origin).pathname.slice(base.length);
-    assert.ok(routes.has(destination), route + ' links to missing ' + destination);
+    if (destination.startsWith('/media/')) {
+      assert.ok((await stat(join(root, destination.slice(1)))).isFile(), route + ' links to missing asset ' + destination);
+    } else {
+      assert.ok(routes.has(destination), route + ' links to missing ' + destination);
+    }
   }
   if (/^\/[^/]+\/projects\/[^/]+\/$/.test(route)) {
     cases += 1;
     const slots = [...html.matchAll(/data-media-slot="([^"]+)"/g)].map(match => match[1]).sort();
-    assert.deepEqual(slots, ['architecture', 'engineering', 'evidence', 'overview', 'video', 'workflow']);
+    const expectedSlots = ['architecture', 'engineering', 'evidence', 'overview', 'video', 'workflow'];
+    const enterpriseCase = route.endsWith('/enterprise-tool-integration/');
+    if (enterpriseCase) expectedSlots.push('demo-mockup');
+    assert.deepEqual(slots, expectedSlots.sort());
+    if (enterpriseCase) {
+      const images = [...html.matchAll(/<img\b[^>]*\ssrc="([^"]*\/media\/enterprise-tool-integration\/[^"]+\.svg)"/g)];
+      assert.equal(new Set(images.map(([, url]) => url)).size, 6, route + ' requires six distinct illustrations');
+      for (const [, url] of images) {
+        assert.ok(url.startsWith(base + '/media/'), route + ' incorrect media base');
+        assert.ok((await stat(join(root, url.slice(base.length + 1)))).isFile(), route + ' missing ' + url);
+      }
+    }
+    if (route.endsWith('/insurance-search/')) {
+      assert.match(html, /class="case-body">\s*<section id="demo"/, route + ' must start with the demo');
+      assert.match(html, /class="chapter-nav"[^>]*>\s*<a href="#demo"/, route + ' must list the demo first');
+      const demo = html.match(/<section id="demo"[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
+      const images = [...demo.matchAll(/<img\b[^>]*\ssrc="([^"]*\/media\/insurance-search\/(\d{2})-[^"]+\.svg)"/g)];
+      assert.deepEqual(images.map(([, , number]) => number), ['01', '02', '03', '04', '05', '06'], route + ' demo image order');
+      for (const [, url] of images) {
+        assert.ok(url.startsWith(base + '/media/'), route + ' incorrect media base');
+        assert.ok((await stat(join(root, url.slice(base.length + 1)))).isFile(), route + ' missing ' + url);
+      }
+    }
     for (const anchor of ['overview', 'architecture', 'demo', 'engineering', 'evidence', 'impact']) {
       assert.ok(html.includes('id="' + anchor + '"'), route + ' missing #' + anchor);
     }
   }
 }
-console.log(routes.size + ' localized pages, ' + transitions + ' language transitions, ' + cases + ' case pages with 5 image slots and 1 video slot.');
+console.log(routes.size + ' localized pages, ' + transitions + ' language transitions, ' + cases + ' case pages with verified media slots.');

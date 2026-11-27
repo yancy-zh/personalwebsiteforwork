@@ -6,19 +6,23 @@ interface Props { project: typeof projects[number]; locale: Locale }
 const { project, locale } = Astro.props;
 const t = (zh: string, en: string, de: string) => tr([zh, en, de], locale);
 const media = caseMedia[project.id]?.[locale];
-const sections = [
+const demoSection = { id: 'demo', label: t('演示', 'Demonstration', 'Demonstration'), body: undefined,
+  slot: 'workflow', topic: t('关键操作或流程截图', 'Key workflow screenshots', 'Abbildungen des Kernablaufs'), size: '1600 × 900', ratio: '16 / 9' } as const;
+const standardSections = [
   { id: 'overview', label: t('负责范围', 'Scope of responsibility', 'Verantwortungsbereich'), body: project.scope,
     slot: 'overview', topic: t('方案总览', 'Solution overview', 'Lösungsübersicht'), size: '1600 × 900', ratio: '16 / 9' },
   { id: 'architecture', label: t('交付阶段与架构', 'Delivery phases and architecture', 'Umsetzungsphasen und Architektur'), body: project.phases,
     slot: 'architecture', topic: t('系统架构与数据流', 'System architecture and data flow', 'Systemarchitektur und Datenfluss'), size: '1920 × 1200', ratio: '16 / 10' },
-  { id: 'demo', label: t('演示', 'Demonstration', 'Demonstration'), body: undefined,
-    slot: 'workflow', topic: t('关键操作或流程截图', 'Key workflow screenshot', 'Abbildung des Kernablaufs'), size: '1600 × 900', ratio: '16 / 9' },
+  demoSection,
   { id: 'engineering', label: t('技术取舍', 'Technical trade-offs', 'Technische Abwägungen'), body: project.tradeoffs,
     slot: 'engineering', topic: t('模块协作与技术取舍', 'Module interaction and engineering trade-offs', 'Modulzusammenspiel und technische Abwägungen'), size: '1600 × 1200', ratio: '4 / 3' },
   { id: 'evidence', label: t('可公开证据', 'Public evidence', 'Öffentlich darstellbare Nachweise'), body: project.evidence,
     slot: 'evidence', topic: t('验证产物或输出样例', 'Verification artifact or example output', 'Prüfergebnis oder Beispielausgabe'), size: '1600 × 900', ratio: '16 / 9' },
 ] as const;
+const gallery = media?.demoGallery;
+const sections = gallery ? [demoSection, ...standardSections.filter(section => section.id !== 'demo')] : standardSections;
 const video = media?.demo;
+const mockup = media?.demoMockup;
 const videoTopic = t('典型流程录屏', 'Walkthrough of a typical workflow', 'Video eines typischen Ablaufs');
 const pending = t('素材待补', 'Asset pending', 'Material folgt');
 const impact = t('定性工程结果', 'Engineering outcome', 'Technisches Ergebnis');
@@ -50,16 +54,34 @@ const impact = t('定性工程结果', 'Engineering outcome', 'Technisches Ergeb
           <ul>{project.tools.map(tool => <li>{tool}</li>)}</ul>
         </details>}
         <div class="media-grid">
-          <figure data-media-slot={section.slot}>
-            <div class="media-frame" style={`--ratio: ${section.ratio}`}>
+          {section.id === 'demo' && gallery ? <div class="demo-gallery" data-media-slot="workflow">
+            <h3>{section.topic}</h3>
+            <div class="media-grid">
+              {gallery.map(image => <figure>
+                <div class="media-frame" style={`--ratio: ${image.width} / ${image.height}`}>
+                  <img src={assetPath(image.src)} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
+                </div>
+                <figcaption>{image.alt}</figcaption>
+                <div class="actions"><a href={assetPath(image.src)}>{t('打开原图', 'Open original', 'Original öffnen')}</a></div>
+              </figure>)}
+            </div>
+          </div> : <figure data-media-slot={section.slot}>
+            <div class="media-frame" style={`--ratio: ${picture?.width && picture?.height ? picture.width + ' / ' + picture.height : section.ratio}`}>
               {picture ? <img src={assetPath(picture.src)} alt={picture.alt} loading="lazy" decoding="async" /> : <span>{pending}</span>}
             </div>
-            <figcaption>{section.topic} <span>{section.ratio.replace(' / ', ':')} · {section.size}{architecture ? ' / SVG' : ''}</span></figcaption>
-            {picture && architecture && <div class="actions">
+            <figcaption>{picture?.alt || section.topic}{!picture && <span>{section.ratio.replace(' / ', ':')} · {section.size}{architecture ? ' / SVG' : ''}</span>}</figcaption>
+            {picture && <div class="actions">
               <a href={assetPath(picture.original || picture.src)}>{t('打开原图', 'Open original', 'Original öffnen')}</a>
-              <button type="button" class="button" data-open="diagram" hidden>{t('查看大图', 'Inspect diagram', 'Diagramm vergrößern')}</button>
+              {architecture && <button type="button" class="button" data-open="diagram" hidden>{t('查看大图', 'Inspect diagram', 'Diagramm vergrößern')}</button>}
             </div>}
-          </figure>
+          </figure>}
+          {section.id === 'demo' && mockup && <figure data-media-slot="demo-mockup">
+            <div class="media-frame" style={`--ratio: ${mockup.width || 16} / ${mockup.height || 9}`}>
+              <img src={assetPath(mockup.src)} alt={mockup.alt} loading="lazy" decoding="async" />
+            </div>
+            <figcaption>{mockup.alt}</figcaption>
+            <div class="actions"><a href={assetPath(mockup.original || mockup.src)}>{t('打开原图', 'Open original', 'Original öffnen')}</a></div>
+          </figure>}
           {section.id === 'demo' && <figure data-media-slot="video">
             <div class="media-frame" style="--ratio: 16 / 9">
               {video?.poster && <img src={assetPath(video.poster)} alt="" loading="lazy" />}
