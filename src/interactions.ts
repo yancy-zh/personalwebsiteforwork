@@ -153,6 +153,27 @@ if (copy && navigator.clipboard) {
   });
 }
 
+const imagePreview = document.querySelector<HTMLDialogElement>('[data-image-preview]');
+const previewImage = imagePreview?.querySelector<HTMLImageElement>('[data-preview-image]');
+if (imagePreview && previewImage && typeof imagePreview.showModal === 'function') {
+  let opener: HTMLAnchorElement | undefined;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('a[data-image-alt]')) {
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', event => {
+      if (event.button !== 0 || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      opener = link;
+      previewImage.alt = link.dataset.imageAlt || '';
+      previewImage.src = link.href;
+      imagePreview.showModal();
+    });
+  }
+  imagePreview.addEventListener('close', () => {
+    previewImage.removeAttribute('src');
+    opener?.focus({ preventScroll: true });
+  });
+}
+
 for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-viewer]')) {
   const kind = dialog.dataset.viewer;
   const trigger = document.querySelector<HTMLElement>(`[data-open="${kind}"]`);

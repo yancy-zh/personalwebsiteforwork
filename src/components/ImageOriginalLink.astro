@@ -1,0 +1,15 @@
+---
+import { tr } from '../data';
+import type { Locale } from '../data';
+import { assetPath } from '../media';
+
+interface Props { src: string; alt: string; locale: Locale }
+const { src, alt, locale } = Astro.props;
+const label = tr(['打开原图', 'Open original', 'Original öffnen'], locale);
+---
+<a class="image-original-link" href={assetPath(src)} data-image-alt={alt} aria-label={label + ' · ' + alt} title={label}>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
+    <circle cx="10.5" cy="10.5" r="6.5" />
+    <path d="m15 15 5 5M8 10.5h5m-2.5-2.5v5" />
+  </svg>
+</a>
