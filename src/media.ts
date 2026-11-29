@@ -28,11 +28,17 @@ export const caseMedia: Record<string, Partial<Record<Locale, MediaEntry>>> = {
   'insurance-search': Object.fromEntries(locales.map(locale => [
     locale,
     {
-      overview: {
+      architecture: {
         src: 'media/insurance-search/07-architecture-delivery.svg',
-        alt: tr(['方案总览：系统架构、业务数据流与交付链路', 'Solution overview: system architecture, business data flow and delivery pipeline', 'Lösungsübersicht: Systemarchitektur, fachlicher Datenfluss und Bereitstellung'], locale),
+        alt: tr(['系统架构、业务数据流与交付链路', 'System architecture, business data flow and delivery pipeline', 'Systemarchitektur, fachlicher Datenfluss und Bereitstellung'], locale),
         width: 1920,
         height: 1640,
+      },
+      evidence: {
+        src: 'media/insurance-search/health-insurance-dataflow.png',
+        alt: tr(['健康险套餐组合配置数据流', 'Data flow for configuring health insurance plan combinations', 'Datenfluss zur Konfiguration von Krankenversicherungskombinationen'], locale),
+        width: 2000,
+        height: 1300,
       },
       demoGallery: insuranceVisuals.map(([file, labels]) => ({
         src: 'media/insurance-search/' + file + '.svg', alt: tr(labels, locale), width: 1600, height: 1000,

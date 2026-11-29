@@ -7,21 +7,20 @@ interface Props { project: typeof projects[number]; locale: Locale }
 const { project, locale } = Astro.props;
 const t = (zh: string, en: string, de: string) => tr([zh, en, de], locale);
 const media = caseMedia[project.id]?.[locale];
-const demoSection = { id: 'demo', label: t('演示', 'Demonstration', 'Demonstration'), body: undefined,
-  slot: 'workflow', topic: t('关键操作或流程截图', 'Key workflow screenshots', 'Abbildungen des Kernablaufs'), size: '1600 × 900', ratio: '16 / 9' } as const;
+const demoSection = { id: 'demo', label: t('产品演示', 'Demonstration', 'Demonstration'), body: undefined,
+  slot: 'workflow', topic: t('车险组合套餐', 'Key workflow screenshots', 'Abbildungen des Kernablaufs'), size: '1600 × 900', ratio: '16 / 9' } as const;
 const standardSections = [
   { id: 'overview', label: t('负责范围', 'Scope of responsibility', 'Verantwortungsbereich'), body: project.scope,
     slot: 'overview', topic: t('方案总览', 'Solution overview', 'Lösungsübersicht'), size: '1600 × 900', ratio: '16 / 9' },
   { id: 'architecture', label: t('交付阶段与架构', 'Delivery phases and architecture', 'Umsetzungsphasen und Architektur'), body: project.phases,
     slot: 'architecture', topic: t('系统架构与数据流', 'System architecture and data flow', 'Systemarchitektur und Datenfluss'), size: '1920 × 1200', ratio: '16 / 10' },
   demoSection,
-  { id: 'engineering', label: t('技术取舍', 'Technical trade-offs', 'Technische Abwägungen'), body: project.tradeoffs,
-    slot: 'engineering', topic: t('模块协作与技术取舍', 'Module interaction and engineering trade-offs', 'Modulzusammenspiel und technische Abwägungen'), size: '1600 × 1200', ratio: '4 / 3' },
-  { id: 'evidence', label: t('可公开证据', 'Public evidence', 'Öffentlich darstellbare Nachweise'), body: project.evidence,
+   { id: 'evidence', label: t('其他模块展示', 'Public evidence', 'Öffentlich darstellbare Nachweise'), body: project.evidence,
     slot: 'evidence', topic: t('验证产物或输出样例', 'Verification artifact or example output', 'Prüfergebnis oder Beispielausgabe'), size: '1600 × 900', ratio: '16 / 9' },
 ] as const;
 const gallery = media?.demoGallery;
-const sections = gallery ? [demoSection, ...standardSections.filter(section => section.id !== 'demo')] : standardSections;
+const orderedSections = gallery ? [demoSection, ...standardSections.filter(section => section.id !== 'demo')] : standardSections;
+const sections = project.id === 'insurance-search' ? orderedSections.filter(section => section.id !== 'overview') : orderedSections;
 const video = media?.demo;
 const mockup = media?.demoMockup;
 const videoTopic = t('典型流程录屏', 'Walkthrough of a typical workflow', 'Video eines typischen Ablaufs');
@@ -105,7 +104,9 @@ const impact = t('定性工程结果', 'Engineering outcome', 'Technisches Ergeb
       </svg>
     </button>
   </form>
-  <img data-preview-image alt="" />
+  <div class="image-preview-scroll" tabindex="0" aria-label={t('可滚动的放大图片', 'Scrollable enlarged image', 'Scrollbares vergrößertes Bild')}>
+    <div class="image-preview-stage"><img data-preview-image alt="" /></div>
+  </div>
 </dialog>}
 {media?.architecture && <dialog data-viewer="diagram" aria-label={t('架构图查看器', 'Architecture diagram viewer', 'Architekturdiagramm')}>
   <div class="viewer-bar">

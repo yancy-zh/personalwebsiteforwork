@@ -16,7 +16,7 @@
 }
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; scrollbar-gutter: stable; }
 body { margin: 0; min-width: 0; }
 h1, h2, h3, p, figure { margin: 0; }
 h1, h2, h3 { line-height: 1.18; overflow-wrap: anywhere; }
@@ -104,9 +104,12 @@ figcaption span { display: block; color: var(--muted); font-size: .875rem; font-
 .outcome { border-left: 4px solid var(--brand); }
 dialog { width: min(94vw, 1100px); max-height: 92dvh; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); }
 dialog::backdrop { background: rgba(25, 25, 25, .64); }
-.image-preview { width: max-content; min-width: 64px; min-height: 64px; max-width: 94vw; padding: 0; overflow: hidden; background: var(--canvas); }
-.image-preview img { display: block; max-width: 100%; max-height: min(90dvh, 1200px); width: auto; height: auto; object-fit: contain; }
-.image-preview-close { position: absolute; inset-inline-end: 8px; inset-block-start: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--white); }
+html:has(.image-preview[open], [data-viewer="diagram"][open]) { overflow: hidden; }
+.image-preview { width: min(94vw, 1100px); padding: 0; overflow: hidden; background: var(--canvas); }
+.image-preview-scroll { height: min(88dvh, 1200px); overflow: auto; overscroll-behavior: contain; scroll-behavior: auto; }
+.image-preview-stage { display: flex; width: max-content; min-width: 100%; min-height: 100%; }
+.image-preview img { display: block; width: var(--preview-width, auto); max-width: var(--preview-max-width, min(calc(94vw - 2px), 1098px)); max-height: var(--preview-max-height, min(88dvh, 1200px)); height: auto; margin: auto; }
+.image-preview-close { position: absolute; z-index: 1; inset-inline-end: 8px; inset-block-start: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--white); }
 .image-preview-close:hover { color: var(--hover); background: var(--tint); }
 .viewer-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .viewer-bar button { min-width: 44px; min-height: 44px; }
