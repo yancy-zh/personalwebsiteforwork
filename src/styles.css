@@ -93,15 +93,23 @@ section[id] { scroll-margin-top: 8rem; }
 .case-body { display: grid; gap: 16px; min-width: 0; }
 .case-section { display: grid; gap: 13px; }
 .media-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); }
+.media-grid-full { grid-template-columns: minmax(0, 1fr); }
 .demo-gallery { display: grid; gap: 12px; grid-column: 1 / -1; }
 .media-frame { aspect-ratio: var(--ratio); display: grid; place-items: center; position: relative; border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; color: var(--muted); background: #f3f2ef; }
 .media-frame img { display: block; width: 100%; height: 100%; object-fit: contain; }
 .image-original-link { position: absolute; inset-inline-end: 8px; inset-block-end: 8px; display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); background: var(--white); }
 .image-original-link:hover { color: var(--hover); border-color: var(--brand); background: var(--tint); }
-.media-frame .button { position: absolute; }
+.video-thumbnail { position: absolute; inset: 0; display: grid; place-items: center; }
+.video-thumbnail:focus-visible { outline-offset: -4px; }
+.video-thumbnail img { position: absolute; inset: 0; object-fit: contain; }
+.video-thumbnail-icon { display: grid; place-items: center; position: relative; width: 56px; height: 56px; border-radius: 50%; background: rgba(25, 25, 25, .82); color: white; }
+.video-thumbnail:hover .video-thumbnail-icon { background: var(--hover); }
 figcaption { margin-top: 6px; font-weight: 650; }
 figcaption span { display: block; color: var(--muted); font-size: .875rem; font-weight: 400; }
 .outcome { border-left: 4px solid var(--brand); }
+.technical-route { display: grid; gap: 16px; margin: 0; padding-inline-start: 1.5rem; }
+.technical-route li::marker { color: var(--brand); font-weight: 700; }
+.technical-route h3 { margin-bottom: 4px; }
 dialog { width: min(94vw, 1100px); max-height: 92dvh; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); }
 dialog::backdrop { background: rgba(25, 25, 25, .64); }
 html:has(.image-preview[open], [data-viewer="diagram"][open]) { overflow: hidden; }
@@ -113,6 +121,8 @@ html:has(.image-preview[open], [data-viewer="diagram"][open]) { overflow: hidden
 .image-preview-close:hover { color: var(--hover); background: var(--tint); }
 .viewer-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
 .viewer-bar button { min-width: 44px; min-height: 44px; }
+.video-close { margin-inline-start: auto; }
+[data-viewer="video"] video { max-height: 76dvh; background: var(--ink); }
 .diagram-scroll { overflow: auto; max-height: 70dvh; }
 .diagram-scroll img, dialog video { width: 100%; display: block; }
 .site-footer { border-top: 1px solid var(--line); background: white; margin-top: 56px; }

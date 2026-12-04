@@ -7,8 +7,9 @@ interface Props { project: typeof projects[number]; locale: Locale }
 const { project, locale } = Astro.props;
 const t = (zh: string, en: string, de: string) => tr([zh, en, de], locale);
 const media = caseMedia[project.id]?.[locale];
+const isVideoVision = project.id === 'video-vision';
 const demoSection = { id: 'demo', label: t('产品演示', 'Demonstration', 'Demonstration'), body: undefined,
-  slot: 'workflow', topic: t('车险组合套餐', 'Key workflow screenshots', 'Abbildungen des Kernablaufs'), size: '1600 × 900', ratio: '16 / 9' } as const;
+  slot: 'workflow', topic: isVideoVision ? t('实时视频算法演示', 'Real-time video algorithm demonstrations', 'Demonstration der Echtzeitvideo-Algorithmen') : t('车险组合套餐', 'Key workflow screenshots', 'Abbildungen des Kernablaufs'), size: '1600 × 900', ratio: '16 / 9' } as const;
 const standardSections = [
   { id: 'overview', label: t('负责范围', 'Scope of responsibility', 'Verantwortungsbereich'), body: project.scope,
     slot: 'overview', topic: t('方案总览', 'Solution overview', 'Lösungsübersicht'), size: '1600 × 900', ratio: '16 / 9' },
@@ -19,13 +20,17 @@ const standardSections = [
     slot: 'evidence', topic: t('验证产物或输出样例', 'Verification artifact or example output', 'Prüfergebnis oder Beispielausgabe'), size: '1600 × 900', ratio: '16 / 9' },
 ] as const;
 const gallery = media?.demoGallery;
-const orderedSections = gallery ? [demoSection, ...standardSections.filter(section => section.id !== 'demo')] : standardSections;
-const sections = project.id === 'insurance-search' ? orderedSections.filter(section => section.id !== 'overview') : orderedSections;
+const sections = project.id === 'insurance-search'
+  ? [demoSection, ...standardSections.filter(section => section.id !== 'demo' && section.id !== 'overview')]
+  : standardSections;
 const video = media?.demo;
 const mockup = media?.demoMockup;
+const outcomeImage = media?.outcome;
 const videoTopic = t('典型流程录屏', 'Walkthrough of a typical workflow', 'Video eines typischen Ablaufs');
 const pending = t('素材待补', 'Asset pending', 'Material folgt');
-const impact = t('定性工程结果', 'Engineering outcome', 'Technisches Ergebnis');
+const impact = project.technicalRoute
+  ? t('技术路线', 'Technical approach', 'Technischer Ansatz')
+  : t('定性工程结果', 'Engineering outcome', 'Technisches Ergebnis');
 ---
 <section class="page-intro">
   <a data-return-index href={path(locale, 'projects')}>{t('返回项目索引', 'Back to projects', 'Zur Projektübersicht')}</a>
@@ -56,7 +61,7 @@ const impact = t('定性工程结果', 'Engineering outcome', 'Technisches Ergeb
         <div class="media-grid">
           {section.id === 'demo' && gallery ? <div class="demo-gallery" data-media-slot="workflow">
             <h3>{section.topic}</h3>
-            <div class="media-grid">
+            <div class:list={['media-grid', { 'media-grid-full': isVideoVision }]}>
               {gallery.map(image => <figure>
                 <div class="media-frame" style={`--ratio: ${image.width} / ${image.height}`}>
                   <img src={assetPath(image.src)} alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
@@ -84,19 +89,38 @@ const impact = t('定性工程结果', 'Engineering outcome', 'Technisches Ergeb
           </figure>}
           {section.id === 'demo' && <figure data-media-slot="video">
             <div class="media-frame" style="--ratio: 16 / 9">
-              {video?.poster && <img src={assetPath(video.poster)} alt="" loading="lazy" />}
-              {video ? <a class="button" data-open="video" href={assetPath(video.src)}>{t('播放演示', 'Play demo', 'Demo abspielen')}</a> : <span>{pending}</span>}
+              {video ? <a class="video-thumbnail" data-open="video" href={assetPath(video.src)} aria-label={t('播放演示', 'Play demo', 'Demo abspielen')}>
+                {video.poster && <img src={assetPath(video.poster)} alt="" loading="lazy" decoding="async" />}
+                <span class="video-thumbnail-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M8 5v14l11-7z" /></svg>
+                </span>
+              </a> : <span>{pending}</span>}
             </div>
-            <figcaption>{videoTopic} <span>16:9 · 1920 × 1080 · 45–90 s</span></figcaption>
-            {video && <details><summary>{t('文字版流程', 'Transcript', 'Transkript')}</summary><p>{video.transcript}</p></details>}
+            <figcaption>{videoTopic}{!video && <span>16:9 · 1920 × 1080 · 45–90 s</span>}</figcaption>
+            {video?.transcript && <details><summary>{t('文字版流程', 'Transcript', 'Transkript')}</summary><p>{video.transcript}</p></details>}
           </figure>}
         </div>
       </section>;
     })}
-    <section id="impact" class="card case-section outcome"><h2>{impact}</h2><p>{tr(project.outcome, locale)}</p></section>
+    <section id="impact" class="card case-section outcome">
+      <h2>{impact}</h2>
+      {project.technicalRoute ? <ol class="technical-route">
+        {project.technicalRoute.map(step => <li>
+          <h3>{tr(step.title, locale)}</h3>
+          <p>{tr(step.description, locale)}</p>
+        </li>)}
+      </ol> : <p>{tr(project.outcome, locale)}</p>}
+      {outcomeImage && <figure data-media-slot="outcome">
+        <div class="media-frame" style={`--ratio: ${outcomeImage.width && outcomeImage.height ? outcomeImage.width + ' / ' + outcomeImage.height : '16 / 9'}`}>
+          <img src={assetPath(outcomeImage.src)} alt={outcomeImage.alt} loading="lazy" decoding="async" />
+          <ImageOriginalLink src={outcomeImage.original || outcomeImage.src} alt={outcomeImage.alt} {locale} />
+        </div>
+        <figcaption>{outcomeImage.alt}</figcaption>
+      </figure>}
+    </section>
   </div>
 </div>
-{(gallery?.length || mockup || sections.some(section => media?.[section.slot])) && <dialog class="image-preview" data-image-preview aria-label={t('图片预览', 'Image preview', 'Bildvorschau')}>
+{(gallery?.length || mockup || outcomeImage || sections.some(section => media?.[section.slot])) && <dialog class="image-preview" data-image-preview aria-label={t('图片预览', 'Image preview', 'Bildvorschau')}>
   <form method="dialog">
     <button type="submit" class="image-preview-close" aria-label={t('关闭图片预览', 'Close image preview', 'Bildvorschau schließen')} autofocus>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
@@ -120,8 +144,12 @@ const impact = t('定性工程结果', 'Engineering outcome', 'Technisches Ergeb
   </div>
 </dialog>}
 {video && <dialog data-viewer="video" aria-label={videoTopic}>
-  <div class="viewer-bar"><button type="button" data-close>{t('关闭', 'Close', 'Schließen')}</button></div>
-  <video controls playsinline preload="none" data-src={assetPath(video.src)}>
+  <div class="viewer-bar">
+    <button type="button" class="button" data-video-toggle data-play-label={t('播放', 'Play', 'Abspielen')} data-pause-label={t('暂停', 'Pause', 'Pause')}>{t('播放', 'Play', 'Abspielen')}</button>
+    <button type="button" class="button" data-video-stop>{t('停止', 'Stop', 'Stopp')}</button>
+    <button type="button" class="button video-close" data-close autofocus>{t('关闭', 'Close', 'Schließen')}</button>
+  </div>
+  <video controls playsinline preload="none" poster={video.poster && assetPath(video.poster)} data-src={assetPath(video.src)}>
     {video.captions && <track kind="captions" src={assetPath(video.captions)} srclang={locale} default />}
   </video>
 </dialog>}

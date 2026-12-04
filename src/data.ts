@@ -35,8 +35,10 @@ type Project = {
   phases: Translation;
   tradeoffs: Translation;
   evidence: Translation;
-  outcome: Translation;
-};
+} & (
+  | { outcome: Translation; technicalRoute?: never }
+  | { technicalRoute: { title: Translation; description: Translation }[]; outcome?: never }
+);
 
 export const projects: Project[] = [
   {
@@ -67,7 +69,20 @@ export const projects: Project[] = [
       'This anonymized diagram shows how a health insurance plan combination becomes a record that can be maintained and reviewed. First, filter products by insurer, insurance type and occupational group. Then select the base plan and applicable public aid providers. Set the aid percentage, care type and daily allowance, business label (Siegel), and security group. Once saved, the combination list shows the base product, eligibility criteria and linked attributes. The percentage configures public aid, and Siegel serves as a business classification label. The arrows show the logical data flow through the business interface.',
       'Das anonymisierte Diagramm zeigt, wie aus der Produktauswahl ein pflegbarer Datensatz für eine Krankenversicherungskombination entsteht. Zunächst werden Produkte nach Versicherungsgesellschaft, Tariftyp und Berufsgruppe gefiltert. Danach werden der Basistarif und die zuständigen Beihilfeträger ausgewählt. Anschließend werden Beihilfesatz, Pflegeart und Pflegetagegeld, das fachliche Kennzeichen „Siegel“ sowie die Sicherheitsgruppe konfiguriert. Nach dem Speichern zeigt die Kombinationsliste das Basisprodukt, den Geltungsbereich und die zugehörigen Merkmale. Der Prozentsatz dient der Beihilfekonfiguration, das Siegel der fachlichen Klassifizierung. Die Pfeile zeigen den logischen Datenfluss in der Fachoberfläche.',
     ],
-    outcome: ['服务具备异步通信与集中排障能力，交付流程可重复执行。', 'Services support asynchronous communication and centralized troubleshooting, with a repeatable delivery workflow.', 'Die Dienste unterstützen asynchrone Kommunikation und zentrale Fehlersuche. Der Bereitstellungsablauf ist wiederholbar.'],
+    technicalRoute: [
+      {
+        title: ['查询服务与异步通信', 'Search services and asynchronous messaging', 'Suchdienste und asynchrone Kommunikation'],
+        description: ['使用 Java 和 Spring Boot 实现保险查询服务，通过 AWS SQS 在服务之间传递异步消息，降低时间耦合。', 'Use Java and Spring Boot for the insurance search service and AWS SQS to pass asynchronous messages between services, reducing temporal coupling.', 'Java und Spring Boot bilden die Grundlage des Versicherungssuchdienstes. AWS SQS entkoppelt die Dienste zeitlich durch asynchrone Nachrichten.'],
+      },
+      {
+        title: ['日志汇聚与问题定位', 'Centralized logging and troubleshooting', 'Zentrale Protokollierung und Fehlersuche'],
+        description: ['通过 ELK 汇聚服务日志，在统一视图中检查错误和运行情况，支持跨服务排查。', 'Use ELK to centralize service logs and inspect errors and runtime activity in one place when troubleshooting across services.', 'ELK bündelt die Dienstprotokolle. Fehler und Laufzeitverhalten lassen sich für die dienstübergreifende Fehlersuche zentral untersuchen.'],
+      },
+      {
+        title: ['持续集成与交付', 'Continuous integration and delivery', 'Kontinuierliche Integration und Bereitstellung'],
+        description: ['用 Git 管理代码版本，通过 Jenkins 执行持续集成，将构建与发布纳入可重复的交付流程。', 'Track code versions in Git and run continuous integration with Jenkins to make builds and releases repeatable.', 'Git verwaltet die Codeversionen. Jenkins führt die kontinuierliche Integration aus und macht Builds und Releases wiederholbar.'],
+      },
+    ],
   },
   {
     id: 'video-vision',

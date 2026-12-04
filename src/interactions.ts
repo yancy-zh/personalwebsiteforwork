@@ -215,9 +215,28 @@ for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-viewer]
   const kind = dialog.dataset.viewer;
   const trigger = document.querySelector<HTMLElement>(`[data-open="${kind}"]`);
   const video = dialog.querySelector<HTMLVideoElement>('video');
+  const videoToggle = dialog.querySelector<HTMLButtonElement>('[data-video-toggle]');
   const diagram = dialog.querySelector<HTMLImageElement>('[data-diagram]');
   const scroll = dialog.querySelector<HTMLElement>('.diagram-scroll');
   let scale = 1;
+  let videoPageScroll = 0;
+  function stopVideo() {
+    if (!video) return;
+    video.pause();
+    video.currentTime = 0;
+  }
+  if (video && videoToggle) {
+    videoToggle.addEventListener('click', () => {
+      if (video.paused) void video.play().catch(() => {});
+      else video.pause();
+    });
+    const updateVideoToggle = () => {
+      videoToggle.textContent = (video.paused ? videoToggle.dataset.playLabel : videoToggle.dataset.pauseLabel) || '';
+    };
+    video.addEventListener('play', updateVideoToggle);
+    video.addEventListener('pause', updateVideoToggle);
+  }
+  dialog.querySelector('[data-video-stop]')?.addEventListener('click', stopVideo);
   function zoomDiagram(factor: number) {
     scale = Math.max(1, Math.min(4, scale * factor));
     if (diagram) diagram.style.width = `${scale * 100}%`;
@@ -227,11 +246,21 @@ for (const dialog of document.querySelectorAll<HTMLDialogElement>('[data-viewer]
   trigger?.addEventListener('click', event => {
     if (event instanceof MouseEvent && (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)) return;
     event.preventDefault();
+    if (video) videoPageScroll = window.scrollY;
     if (video?.dataset.src && !video.getAttribute('src')) video.src = video.dataset.src;
     if (diagram?.dataset.src && !diagram.getAttribute('src')) diagram.src = diagram.dataset.src;
     dialog.showModal();
+    if (video) void video.play().catch(() => {});
   });
-  dialog.addEventListener('close', () => { video?.pause(); trigger?.focus(); });
+  dialog.addEventListener('close', () => {
+    if (video) {
+      stopVideo();
+      trigger?.focus({ preventScroll: true });
+      window.scrollTo({ top: videoPageScroll, behavior: 'instant' });
+    } else {
+      trigger?.focus();
+    }
+  });
   dialog.querySelector('[data-close]')?.addEventListener('click', () => dialog.close());
   for (const button of dialog.querySelectorAll<HTMLButtonElement>('[data-zoom]')) {
     button.addEventListener('click', () => {
