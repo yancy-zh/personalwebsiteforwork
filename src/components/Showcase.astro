@@ -25,7 +25,7 @@ const sections = project.id === 'insurance-search'
   : standardSections;
 const video = media?.demo;
 const mockup = media?.demoMockup;
-const outcomeImage = media?.outcome;
+const outcomeImages = media?.outcome;
 const videoTopic = t('典型流程录屏', 'Walkthrough of a typical workflow', 'Video eines typischen Ablaufs');
 const pending = t('素材待补', 'Asset pending', 'Material folgt');
 const impact = project.technicalRoute
@@ -110,17 +110,19 @@ const impact = project.technicalRoute
           <p>{tr(step.description, locale)}</p>
         </li>)}
       </ol> : <p>{tr(project.outcome, locale)}</p>}
-      {outcomeImage && <figure data-media-slot="outcome">
-        <div class="media-frame" style={`--ratio: ${outcomeImage.width && outcomeImage.height ? outcomeImage.width + ' / ' + outcomeImage.height : '16 / 9'}`}>
-          <img src={assetPath(outcomeImage.src)} alt={outcomeImage.alt} loading="lazy" decoding="async" />
-          <ImageOriginalLink src={outcomeImage.original || outcomeImage.src} alt={outcomeImage.alt} {locale} />
-        </div>
-        <figcaption>{outcomeImage.alt}</figcaption>
-      </figure>}
+      {outcomeImages?.length ? <div class="media-grid media-grid-full" data-media-slot="outcome">
+        {outcomeImages.map(image => <figure>
+          <div class="media-frame" style={`--ratio: ${image.width && image.height ? image.width + ' / ' + image.height : '16 / 9'}`}>
+            <img src={assetPath(image.src)} alt={image.alt} loading="lazy" decoding="async" />
+            <ImageOriginalLink src={image.original || image.src} alt={image.alt} {locale} />
+          </div>
+          <figcaption>{image.alt}</figcaption>
+        </figure>)}
+      </div> : null}
     </section>
   </div>
 </div>
-{(gallery?.length || mockup || outcomeImage || sections.some(section => media?.[section.slot])) && <dialog class="image-preview" data-image-preview aria-label={t('图片预览', 'Image preview', 'Bildvorschau')}>
+{(gallery?.length || mockup || outcomeImages?.length || sections.some(section => media?.[section.slot])) && <dialog class="image-preview" data-image-preview aria-label={t('图片预览', 'Image preview', 'Bildvorschau')}>
   <form method="dialog">
     <button type="submit" class="image-preview-close" aria-label={t('关闭图片预览', 'Close image preview', 'Bildvorschau schließen')} autofocus>
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">

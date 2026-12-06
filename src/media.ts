@@ -3,7 +3,7 @@ import type { Locale } from './data';
 
 type Picture = { src: string; original?: string; alt: string; width?: number; height?: number };
 type Video = { src: string; poster?: string; captions?: string; transcript?: string };
-type MediaEntry = Partial<Record<'overview' | 'architecture' | 'workflow' | 'engineering' | 'evidence' | 'demoMockup' | 'outcome', Picture>> & { demo?: Video; demoGallery?: Picture[] };
+type MediaEntry = Partial<Record<'overview' | 'architecture' | 'workflow' | 'engineering' | 'evidence' | 'demoMockup', Picture>> & { demo?: Video; demoGallery?: Picture[]; outcome?: Picture[] };
 
 // Add approved, localized assets here. Root-relative paths resolve under the deployment base.
 const enterpriseVisuals = {
@@ -31,9 +31,57 @@ const videoVisionVisuals = [
 ] as const;
 
 export const caseMedia: Record<string, Partial<Record<Locale, MediaEntry>>> = {
+  'gateway-testing': Object.fromEntries(locales.map(locale => [
+    locale,
+    {
+      demo: {
+        src: 'media/gateway-testing/gateway-test-workflow.mp4',
+        poster: 'media/gateway-testing/gateway-test-workflow.webp',
+      },
+      overview: {
+        src: 'media/gateway-testing/01-solution-overview.svg',
+        alt: tr(['工业网关测试方案总览：负责范围、测试工具与生产阶段检查', 'Gateway testing overview: scope of responsibility, test tools and production-stage checks', 'Übersicht der Gateway-Tests: Verantwortungsbereich, Prüfwerkzeuge und Prüfungen in der Produktion'], locale),
+        width: 1600,
+        height: 900,
+      },
+      architecture: {
+        src: 'media/gateway-testing/02-architecture-dataflow.svg',
+        alt: tr(['工业网关测试架构与数据流：仿真输入、设备响应和检查记录', 'Gateway testing architecture and data flow: simulated inputs, device responses, and test records', 'Architektur und Datenfluss der Gateway-Tests: Simulationseingaben, Geräteantworten und Prüfprotokolle'], locale),
+        width: 1920,
+        height: 1200,
+      },
+      workflow: {
+        src: 'media/gateway-testing/03-android-test-demo.svg',
+        alt: tr(['Android 协议仿真与网关检查示意界面', 'Illustrative interface for Android protocol simulation and gateway checks', 'Beispieloberfläche für Android-Protokollsimulation und Gateway-Prüfungen'], locale),
+        width: 1600,
+        height: 900,
+      },
+      evidence: {
+        src: 'media/gateway-testing/04-typical-test-flow.svg',
+        alt: tr(['工业网关典型测试流程：从场景准备到生产测试', 'Typical gateway test workflow: from scenario preparation to production testing', 'Typischer Gateway-Testablauf: von der Szenariovorbereitung bis zur Produktionsprüfung'], locale),
+        width: 1920,
+        height: 1080,
+      },
+      outcome: [{
+        src: 'media/gateway-testing/06-delivery-results.svg',
+        alt: tr(['工业网关交付与工程结果：从联调到可重复的生产测试', 'Gateway delivery and engineering outcomes: from integration testing to repeatable production tests', 'Gateway-Bereitstellung und technische Ergebnisse: von der Integration zu wiederholbaren Produktionstests'], locale),
+        width: 1600,
+        height: 900,
+      }, {
+        src: 'media/gateway-testing/hardware-testing-ui.png',
+        alt: tr(['硬件回归测试界面示意（AI 生成，图中数据为示例）', 'Hardware regression testing interface mockup (AI-generated, with sample data)', 'Beispieloberfläche für Hardware-Regressionstests (KI-generiert, mit Beispieldaten)'], locale),
+        width: 1739,
+        height: 904,
+      }],
+    },
+  ])),
   'video-vision': Object.fromEntries(locales.map(locale => [
     locale,
     {
+      demo: {
+        src: 'media/video-vision/pose-gaze-workflow.mp4',
+        poster: 'media/video-vision/pose-gaze-workflow.webp',
+      },
       overview: {
         src: 'media/video-vision/05-personal-contribution.svg',
         alt: tr(['个人贡献：实验室协作、算法落地与现场验证', 'Personal contributions: lab collaboration, algorithm integration and field validation', 'Persönliche Beiträge: Laborzusammenarbeit, Algorithmenintegration und Validierung vor Ort'], locale),
@@ -46,21 +94,29 @@ export const caseMedia: Record<string, Partial<Record<Locale, MediaEntry>>> = {
         width: 1800,
         height: 1700,
       },
-      demoGallery: videoVisionVisuals.map(([file, labels]) => ({
-        src: 'media/video-vision/' + file + '.svg', alt: tr(labels, locale), width: 1800, height: 1120,
-      })),
+      demoGallery: [
+        {
+          src: 'media/video-vision/demo-overview.png',
+          alt: tr(['AI 生成示意图：实时视频压缩、姿态矫正与会议协作功能总览', 'AI-generated overview of real-time video compression, pose correction and meeting collaboration features', 'KI-generierte Übersicht über Echtzeit-Videokompression, Haltungskorrektur und Funktionen für die Zusammenarbeit'], locale),
+          width: 1672,
+          height: 941,
+        },
+        ...videoVisionVisuals.map(([file, labels]) => ({
+          src: 'media/video-vision/' + file + '.svg', alt: tr(labels, locale), width: 1800, height: 1120,
+        })),
+      ],
       evidence: {
         src: 'media/video-vision/07-pose-gaze-comparison.png',
         alt: tr(['AI 生成示意图：视频会议中的姿态与视线矫正前后对比，含面部关键点标注', 'AI-generated illustration comparing pose and gaze before and after correction in a video call, with facial landmarks', 'KI-generierte Illustration zur Haltungs- und Blickrichtungskorrektur in einer Videokonferenz mit Vorher-nachher-Vergleich und Gesichtsmarkierungen'], locale),
         width: 2048,
         height: 1152,
       },
-      outcome: {
+      outcome: [{
         src: 'media/video-vision/04-product-experience.svg',
         alt: tr(['视觉算法在智能会议协作中的应用示意', 'Illustration of vision algorithms in meeting collaboration', 'Illustration zu Bildverarbeitungsalgorithmen in der Meeting-Zusammenarbeit'], locale),
         width: 1800,
         height: 1120,
-      },
+      }],
     },
   ])),
   'insurance-search': Object.fromEntries(locales.map(locale => [

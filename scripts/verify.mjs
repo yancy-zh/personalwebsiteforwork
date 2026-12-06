@@ -61,7 +61,13 @@ for (const [route, html] of routes) {
       const demo = html.match(/<section id="demo"[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
       const figures = [...demo.matchAll(/<img\b[^>]*\ssrc="[^"]*\/media\/video-vision\/(\d{2})-[^"]+\.svg"/g)];
       assert.deepEqual(figures.map(([, number]) => number), ['01', '02', '03'], route + ' demo figure order');
+      assert.match(demo, /<img\b[^>]*\ssrc="[^"]*\/media\/video-vision\/demo-overview\.png"[\s\S]*<img\b[^>]*\ssrc="[^"]*\/media\/video-vision\/01-project-story\.svg"/, route + ' must show the overview before the numbered illustrations');
       assert.match(demo, /class="media-grid media-grid-full"/, route + ' must use full-width figures');
+    }
+    if (route.endsWith('/gateway-testing/')) {
+      expectedSlots.push('outcome');
+      const outcome = html.match(/<section id="impact"[^>]*>([\s\S]*?)<\/section>/)?.[1] || '';
+      assert.match(outcome, /<img\b[^>]*\ssrc="[^"]*\/media\/gateway-testing\/06-delivery-results\.svg"/, route + ' must show figure 6 in the outcome section');
     }
     assert.deepEqual(slots, expectedSlots.sort());
     if (enterpriseCase) {
