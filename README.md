@@ -1,5 +1,7 @@
 # Yao Zhang · 三语静态作品集
 
+站点源代码采用 [ISC License](LICENSE)。肖像、图片、视频和案例内容的使用须遵循各素材适用的授权。
+
 使用 Node.js 22.12+ 和 npm。在工作区启动或构建。
 
 ```powershell
